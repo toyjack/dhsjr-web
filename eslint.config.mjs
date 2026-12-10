@@ -22,7 +22,7 @@ const config = [
     },
   },
   {
-    ignores: [".next/**", "node_modules/**", "next-env.d.ts", "src/types/supabase.type.ts"],
+    ignores: [".next/**", ".open-next/**", ".wrangler/**", "node_modules/**", "next-env.d.ts", "src/types/supabase.type.ts"],
   },
 ];
 

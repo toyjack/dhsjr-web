@@ -11,7 +11,9 @@ This is a multilingual web application for searching Japanese character and word
 ### Core Development
 - `bun run dev` - Start development server
 - `bun run build` - Build for production
-- `bun run start` - Start production server
+- `bun run start` - Start production server (Node)
+- `bun run preview` - Build with OpenNext and run the Worker locally in workerd (http://localhost:8787)
+- `bun run deploy` - Build with OpenNext and deploy to Cloudflare Workers (needs `wrangler login`)
 - `bun run lint` - Run ESLint linter
 - `bun run test` - Unit tests (`node:test` + tsx, no database)
 - `DHSJR_LIVE_TESTS=1 bun run test:live` - Read-only integration tests against the Supabase project in `.env` (pagination completeness, Web/MCP consistency, MCP contract tests)
@@ -26,6 +28,7 @@ This is a multilingual web application for searching Japanese character and word
 
 ### Stack
 - **Framework**: Next.js 15 (App Router)
+- **Hosting**: Cloudflare Workers via `@opennextjs/cloudflare` (see Deployment below)
 - **Database**: Supabase (PostgreSQL)
 - **Database Client**: @supabase/supabase-js
 - **Styling**: Tailwind CSS + DaisyUI
@@ -177,6 +180,14 @@ When running `data:update`:
 ### Code Quality
 - `bun run lint` runs ESLint 9 with the flat config in `eslint.config.mjs` (eslint-config-next 16). `next build` lints too, so a rule left at "error" fails the production build; three rules with pre-existing findings are set to "warn" there
 - Biome handles formatting (2-space indentation) and import organization; configured in `biome.json`
+
+## Deployment (Cloudflare Workers)
+
+- `@opennextjs/cloudflare` turns the `next build` output into a Worker in `.open-next/`; [wrangler.jsonc](wrangler.jsonc) and [open-next.config.ts](open-next.config.ts) configure it. The Next.js 15 line must stay at or above the adapter's peer minimum (15.5.29 for adapter 1.20)
+- Route handlers run on the Node.js runtime through `nodejs_compat`; do not add `export const runtime = "edge"` (OpenNext does not support it). `maxDuration` has no effect on Workers
+- No incremental cache is configured because every page is rendered on demand. If pages start using `revalidate`, `fetch` caching or `use cache`, add an R2 incremental cache in `open-next.config.ts` and its bucket binding in `wrangler.jsonc`
+- `NEXT_PUBLIC_*` values are inlined at build time: set them as build variables (Workers Builds) or in `.env` for local builds. `deploy`/`upload` pass `--keep-vars` so runtime variables set in the dashboard survive a deploy
+- OpenNext does not guarantee Windows support; local builds work here, and WSL or Workers Builds are the fallback
 
 ## Database Environment Variables
 
