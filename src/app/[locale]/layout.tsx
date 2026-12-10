@@ -7,6 +7,7 @@ import SearchPanel from "@/components/search-panel";
 import Providers from "./providers";
 import { cn } from "@/lib/utils";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "@vercel/analytics/next";
 
 const notoSans = Noto_Sans({ display: "swap", preload: false });
 
@@ -46,6 +47,9 @@ export default async function RootLayout(
             <Footer />
           </div>
         </Providers>
+        {/* Vercel serves the analytics script only on its own deployments;
+            VERCEL is unset on Cloudflare Workers, so nothing loads there. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
       <GoogleAnalytics gaId="G-6LZ8NQH8RL" />
     </html>
