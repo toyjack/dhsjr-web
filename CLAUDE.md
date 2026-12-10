@@ -9,18 +9,18 @@ This is a multilingual web application for searching Japanese character and word
 ## Development Commands
 
 ### Core Development
-- `pnpm dev` - Start development server
-- `pnpm build` - Build for production
-- `pnpm start` - Start production server
-- `pnpm lint` - Run ESLint linter
-- `pnpm test` - Unit tests (`node:test` + tsx, no database)
-- `DHSJR_LIVE_TESTS=1 pnpm test:live` - Read-only integration tests against the Supabase project in `.env` (pagination completeness, Web/MCP consistency, MCP contract tests)
-- `DHSJR_IIIF_TESTS=1 pnpm test:iiif` - Fetches the IIIF manifests in `contents/manifest.ts` from their third-party hosts and checks they are valid
+- `bun run dev` - Start development server
+- `bun run build` - Build for production
+- `bun run start` - Start production server
+- `bun run lint` - Run ESLint linter
+- `bun run test` - Unit tests (`node:test` + tsx, no database)
+- `DHSJR_LIVE_TESTS=1 bun run test:live` - Read-only integration tests against the Supabase project in `.env` (pagination completeness, Web/MCP consistency, MCP contract tests)
+- `DHSJR_IIIF_TESTS=1 bun run test:iiif` - Fetches the IIIF manifests in `contents/manifest.ts` from their third-party hosts and checks they are valid
 
 ### Data Management Scripts
-- `pnpm data:update` - Import/update character data from TSV files in `contents/data/`
-- `pnpm data:gen-book` - Generate `contents/books.json` from `contents/Bibliography.md`
-- `pnpm supabase:gen` - Regenerate TypeScript types from database schema into `src/types/supabase.type.ts`
+- `bun run data:update` - Import/update character data from TSV files in `contents/data/`
+- `bun run data:gen-book` - Generate `contents/books.json` from `contents/Bibliography.md`
+- `bun run supabase:gen` - Regenerate TypeScript types from database schema into `src/types/supabase.type.ts`
 
 ## Architecture
 
@@ -31,8 +31,8 @@ This is a multilingual web application for searching Japanese character and word
 - **Styling**: Tailwind CSS + DaisyUI
 - **State Management**: Jotai
 - **Internationalization**: next-international (ja/en/zh locales)
-- **Package Manager**: pnpm
-- **Code Quality**: ESLint (linting via `pnpm lint`) + Biome (formatting, import organization)
+- **Package Manager**: bun (`bun.lock`; build-script allowlist in `trustedDependencies`)
+- **Code Quality**: ESLint (linting via `bun run lint`) + Biome (formatting, import organization)
 
 ### Database Architecture
 
@@ -47,7 +47,7 @@ Additional tables in the database: `jyobatsu_records`, `kanseki_records`, `norma
 
 Database connection is managed through a singleton Supabase client in [src/lib/supabase.ts](src/lib/supabase.ts) to prevent connection exhaustion in development.
 
-Generated TypeScript types for the database schema are in [src/types/supabase.type.ts](src/types/supabase.type.ts), including the `Database` interface. Run `pnpm supabase:gen` to regenerate after schema changes.
+Generated TypeScript types for the database schema are in [src/types/supabase.type.ts](src/types/supabase.type.ts), including the `Database` interface. Run `bun run supabase:gen` to regenerate after schema changes.
 
 The `Dhsjr` interface (English field names) and column mapping utilities are in [src/lib/field-mapping.ts](src/lib/field-mapping.ts):
 - `Dhsjr` - Interface with English field names for app use
@@ -117,7 +117,7 @@ Book metadata is stored in the Supabase table `dhsjr-books` and accessed via [sr
 - `fetchBookData(bookId)` / `fetchBookList()` - Single book / all `book_id` + `title`; throw `DbError` on database errors (used by MCP)
 - `getBookData(bookId)` / `getBookList()` - Same, but return `null` / `[]` on errors (used by the Web pages and the layout's search panel)
 
-Columns include `book_id`, `title`, `period`, `holding_institution`, `input_responsible`, `image_info`, `input_notes`, `phonetic_info`, `references_raw`/`references_parsed` and `raw_markdown`. The script that fills this table is not in this repository (`pnpm data:gen-book` writes `contents/books.json`, which the app no longer reads).
+Columns include `book_id`, `title`, `period`, `holding_institution`, `input_responsible`, `image_info`, `input_notes`, `phonetic_info`, `references_raw`/`references_parsed` and `raw_markdown`. The script that fills this table is not in this repository (`bun run data:gen-book` writes `contents/books.json`, which the app no longer reads).
 
 ### IIIF Manifest Mapping
 
@@ -175,7 +175,7 @@ When running `data:update`:
 - Uses `onConflict: "character_id"` to handle both new and existing records
 
 ### Code Quality
-- `pnpm lint` runs ESLint 9 with the flat config in `eslint.config.mjs` (eslint-config-next 16). `next build` lints too, so a rule left at "error" fails the production build; three rules with pre-existing findings are set to "warn" there
+- `bun run lint` runs ESLint 9 with the flat config in `eslint.config.mjs` (eslint-config-next 16). `next build` lints too, so a rule left at "error" fails the production build; three rules with pre-existing findings are set to "warn" there
 - Biome handles formatting (2-space indentation) and import organization; configured in `biome.json`
 
 ## Database Environment Variables

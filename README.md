@@ -5,13 +5,8 @@ DHSJR検索WEBアプリ
 First, run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -26,7 +21,7 @@ DHSJR の検索機能を読み取り専用の MCP（Model Context Protocol）サ
 エンドポイントは Next.js のルートハンドラ（Streamable HTTP）です。
 
 - 実装: [src/app/api/mcp/route.ts](src/app/api/mcp/route.ts) / [src/lib/mcp/](src/lib/mcp/)
-- ローカル: `pnpm dev` を起動して `http://localhost:3000/api/mcp`
+- ローカル: `bun run dev` を起動して `http://localhost:3000/api/mcp`
 - 本番: `https://<デプロイ先ドメイン>/api/mcp`
 
 ### 提供する機能
@@ -71,9 +66,9 @@ claude mcp add --transport http dhsjr http://localhost:3000/api/mcp
 ### テスト
 
 ```bash
-pnpm test                              # 単体テスト（データベース不要）
-DHSJR_LIVE_TESTS=1 pnpm test:live      # 読み取り専用の統合テスト・MCP 契約テスト（.env の Supabase に接続）
-DHSJR_IIIF_TESTS=1 pnpm test:iiif      # 登録済み IIIF マニフェストの確認（外部サーバーに接続）
+bun run test                              # 単体テスト（データベース不要）
+DHSJR_LIVE_TESTS=1 bun run test:live      # 読み取り専用の統合テスト・MCP 契約テスト（.env の Supabase に接続）
+DHSJR_IIIF_TESTS=1 bun run test:iiif      # 登録済み IIIF マニフェストの確認（外部サーバーに接続）
 ```
 
 詳しい使い方は [docs/DHSJR_MCP_GUIDE.md](docs/DHSJR_MCP_GUIDE.md) を参照してください。
